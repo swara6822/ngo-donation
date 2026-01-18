@@ -67,6 +67,21 @@ Password: Admin@123
 
 ## 💳 Payment Gateway Setup
 
+### Enhanced Payment Flow Features
+
+**Donor Information Collection:**
+- Name, email, and phone number required before payment
+- Pre-filled for logged-in users, editable for all
+- Works for both registered users and guests
+
+**Payment Status Simulation (Sandbox Mode):**
+After clicking "Proceed to Payment", you'll see three simulation buttons:
+- ✓ **Success** - Simulates successful payment completion
+- ⏳ **Pending** - Simulates payment initiated but not finalized (UPI pending, bank processing)
+- ✗ **Failed** - Simulates payment cancellation or rejection
+
+This allows you to test all payment scenarios without actual Razorpay integration!
+
 ### Option 1: Full Razorpay Integration
 
 1. **Get API Keys from Razorpay Dashboard:**
