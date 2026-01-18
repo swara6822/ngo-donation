@@ -29,6 +29,11 @@ const DonatePage = () => {
       return;
     }
     
+    if (!donorName.trim() || !donorEmail.trim() || !donorPhone.trim()) {
+      toast.error("Please fill in all donor details");
+      return;
+    }
+    
     setLoading(true);
     
     try {
@@ -37,11 +42,17 @@ const DonatePage = () => {
       
       const response = await axios.post(
         `${API}/donations/create-order`,
-        { amount: amountInPaise },
-        { headers: { Authorization: `Bearer ${token}` } }
+        { 
+          amount: amountInPaise,
+          donor_name: donorName,
+          donor_email: donorEmail,
+          donor_phone: donorPhone
+        },
+        { headers: token ? { Authorization: `Bearer ${token}` } : {} }
       );
       
-      const { razorpay_order_id, key_id } = response.data;
+      const { donation_id, razorpay_order_id, key_id } = response.data;
+      setCurrentDonationId(donation_id);
       
       // Check if Razorpay is configured
       if (key_id && window.Razorpay) {
@@ -61,58 +72,108 @@ const DonatePage = () => {
                   razorpay_payment_id: response.razorpay_payment_id,
                   razorpay_signature: response.razorpay_signature
                 },
-                { headers: { Authorization: `Bearer ${token}` } }
+                { headers: token ? { Authorization: `Bearer ${token}` } : {} }
               );
               toast.success("Donation successful! Thank you for your generosity!");
-              navigate("/donor/dashboard");
+              navigate(user ? "/donor/dashboard" : "/");
             } catch (error) {
               toast.error("Payment verification failed");
             }
           },
           prefill: {
-            name: user?.name,
-            email: user?.email,
-            contact: user?.phone
+            name: donorName,
+            email: donorEmail,
+            contact: donorPhone
           },
           theme: {
             color: "#FF6B35"
+          },
+          modal: {
+            ondismiss: async function() {
+              // User closed the payment modal - mark as FAILED
+              try {
+                await axios.post(
+                  `${API}/donations/update-status/${donation_id}?status=failed`,
+                  {},
+                  { headers: token ? { Authorization: `Bearer ${token}` } : {} }
+                );
+                toast.error("Payment cancelled. You can try again anytime.");
+                setLoading(false);
+              } catch (error) {
+                console.error("Error updating status:", error);
+              }
+            }
           }
         };
         
         const rzp = new window.Razorpay(options);
         rzp.on('payment.failed', async function (response) {
+          // Payment explicitly failed
           await axios.post(
-            `${API}/donations/update-status/${response.metadata.order_id}`,
-            null,
-            { 
-              params: { status: "failed" },
-              headers: { Authorization: `Bearer ${token}` }
-            }
+            `${API}/donations/update-status/${donation_id}?status=failed`,
+            {},
+            { headers: token ? { Authorization: `Bearer ${token}` } : {} }
           );
           toast.error("Payment failed. Please try again.");
+          setLoading(false);
         });
         rzp.open();
       } else {
-        // Sandbox mode - simulate payment
-        toast.info("Sandbox Mode: Simulating payment...");
-        
-        setTimeout(async () => {
-          try {
-            await axios.post(
-              `${API}/donations/update-status/${response.data.donation_id}?status=success`,
-              {},
-              { headers: { Authorization: `Bearer ${token}` } }
-            );
-            toast.success("Donation successful (Sandbox Mode)! Thank you!");
-            navigate("/donor/dashboard");
-          } catch (error) {
-            toast.error("Something went wrong");
-          }
-        }, 2000);
+        // Sandbox mode - show payment simulation dialog
+        toast.info("Sandbox Mode: Choose payment outcome");
+        setLoading(false);
       }
     } catch (error) {
       toast.error("Failed to initiate donation");
-    } finally {
+      setLoading(false);
+    }
+  };
+  
+  const handleSandboxPayment = async (status) => {
+    if (!currentDonationId) {
+      toast.error("Please initiate donation first");
+      return;
+    }
+    
+    setLoading(true);
+    
+    try {
+      const token = localStorage.getItem("token");
+      
+      if (status === "pending") {
+        toast.info("Payment is pending. Simulating delay...");
+        // Keep status as pending
+        setTimeout(() => {
+          toast.warning("Payment still pending. You can check status later.");
+          if (user) navigate("/donor/dashboard");
+          setLoading(false);
+        }, 2000);
+      } else if (status === "failed") {
+        await axios.post(
+          `${API}/donations/update-status/${currentDonationId}?status=failed`,
+          {},
+          { headers: token ? { Authorization: `Bearer ${token}` } : {} }
+        );
+        toast.error("Payment failed. Transaction cancelled.");
+        if (user) navigate("/donor/dashboard");
+        setLoading(false);
+      } else {
+        // Success
+        await axios.post(
+          `${API}/donations/update-status/${currentDonationId}?status=success`,
+          {},
+          { headers: token ? { Authorization: `Bearer ${token}` } : {} }
+        );
+        toast.success("Payment successful! Thank you for your generosity!");
+        if (user) {
+          navigate("/donor/dashboard");
+        } else {
+          navigate("/");
+        }
+        setLoading(false);
+      }
+    } catch (error) {
+      toast.error("Failed to process payment");
       setLoading(false);
     }
   };
