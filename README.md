@@ -111,21 +111,26 @@ The application works in sandbox mode without Razorpay keys:
 
 ### Payment Status Logic
 
-**SUCCESS** - Money debited and confirmed by payment gateway
-- Card payment approved
-- UPI payment completed
-- Webhook confirms success
+**SUCCESS** ✓ - Money debited and confirmed by payment gateway
+- Card payment approved and completed
+- UPI payment completed and confirmed
+- Payment gateway webhook confirms success
+- Receipt available for download
 
-**PENDING** - Payment initiated but not finalized
-- UPI app opened but not approved
-- Network delay
-- Bank processing
+**PENDING** ⏳ - Payment initiated but not finalized
+- UPI app opened but user hasn't approved yet
+- Network delay in processing
+- Bank processing the transaction
+- Payment gateway hasn't sent final confirmation
+- Will be updated to SUCCESS or FAILED later
 
-**FAILED** - Payment explicitly rejected
-- Wrong card details
-- Insufficient balance
-- User clicked Cancel
-- Transaction timeout
+**FAILED** ✗ - Payment explicitly rejected or cancelled
+- User clicked Cancel/Close on payment modal
+- Wrong card details entered
+- Insufficient balance in account
+- Bank declined the transaction
+- Transaction timeout with clear failure response
+- No receipt available
 
 ## 📊 API Endpoints
 
