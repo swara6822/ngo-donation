@@ -142,27 +142,34 @@ const DonatePage = () => {
   const handleSandboxPaymentSuccess = async () => {
     if (!currentDonationId) return;
     
-    setLoading(true);
+    setPaymentProcessing(true);
     try {
       const token = localStorage.getItem("token");
+      
+      // Simulate payment processing delay
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      
       await axios.post(
         `${API}/donations/update-status/${currentDonationId}?status=success`,
         {},
         { headers: token ? { Authorization: `Bearer ${token}` } : {} }
       );
+      
+      setShowPaymentModal(false);
       toast.success("Payment successful! Thank you for your generosity!");
       setTimeout(() => {
         navigate(user ? "/donor/dashboard" : "/");
       }, 1000);
     } catch (error) {
       toast.error("Failed to process payment");
-      setLoading(false);
+      setPaymentProcessing(false);
     }
   };
   
   const handleSandboxPaymentCancel = async () => {
     if (!currentDonationId) return;
     
+    setShowPaymentModal(false);
     try {
       const token = localStorage.getItem("token");
       await axios.post(
