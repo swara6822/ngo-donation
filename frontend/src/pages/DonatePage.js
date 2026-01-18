@@ -167,19 +167,10 @@ const DonatePage = () => {
                 data-testid="donate-now-btn"
                 type="submit"
                 className="warm-button w-full text-white font-bold py-6 rounded-xl text-lg"
-                disabled={loading || !amount || parseFloat(amount) < 1 || !donorName || !donorEmail || !donorPhone}
+                disabled={!amount || parseFloat(amount) < 1 || !donorName || !donorEmail || !donorPhone}
               >
-                {loading ? (
-                  <>
-                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                    Processing...
-                  </>
-                ) : (
-                  <>
-                    <Heart className="mr-2 h-5 w-5" fill="white" />
-                    Proceed to Payment
-                  </>
-                )}
+                <Heart className="mr-2 h-5 w-5" fill="white" />
+                Proceed to Payment
               </Button>
             </form>
             
