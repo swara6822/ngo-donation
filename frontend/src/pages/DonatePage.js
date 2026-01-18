@@ -75,9 +75,12 @@ const DonatePage = () => {
                 { headers: token ? { Authorization: `Bearer ${token}` } : {} }
               );
               toast.success("Donation successful! Thank you for your generosity!");
-              navigate(user ? "/donor/dashboard" : "/");
+              setTimeout(() => {
+                navigate(user ? "/donor/dashboard" : "/");
+              }, 1000);
             } catch (error) {
               toast.error("Payment verification failed");
+              setLoading(false);
             }
           },
           prefill: {
@@ -99,8 +102,10 @@ const DonatePage = () => {
                 );
                 toast.error("Payment cancelled. You can try again anytime.");
                 setLoading(false);
+                setCurrentDonationId(null);
               } catch (error) {
                 console.error("Error updating status:", error);
+                setLoading(false);
               }
             }
           }
@@ -116,12 +121,14 @@ const DonatePage = () => {
           );
           toast.error("Payment failed. Please try again.");
           setLoading(false);
+          setCurrentDonationId(null);
         });
         rzp.open();
-      } else {
-        // Sandbox mode - show payment simulation dialog
-        toast.info("Sandbox Mode: Choose payment outcome");
         setLoading(false);
+      } else {
+        // Sandbox mode - open simulated payment modal
+        setLoading(false);
+        // Modal will be shown in UI
       }
     } catch (error) {
       toast.error("Failed to initiate donation");
@@ -129,52 +136,41 @@ const DonatePage = () => {
     }
   };
   
-  const handleSandboxPayment = async (status) => {
-    if (!currentDonationId) {
-      toast.error("Please initiate donation first");
-      return;
-    }
+  const handleSandboxPaymentSuccess = async () => {
+    if (!currentDonationId) return;
     
     setLoading(true);
-    
     try {
       const token = localStorage.getItem("token");
-      
-      if (status === "pending") {
-        toast.info("Payment is pending. Simulating delay...");
-        // Keep status as pending
-        setTimeout(() => {
-          toast.warning("Payment still pending. You can check status later.");
-          if (user) navigate("/donor/dashboard");
-          setLoading(false);
-        }, 2000);
-      } else if (status === "failed") {
-        await axios.post(
-          `${API}/donations/update-status/${currentDonationId}?status=failed`,
-          {},
-          { headers: token ? { Authorization: `Bearer ${token}` } : {} }
-        );
-        toast.error("Payment failed. Transaction cancelled.");
-        if (user) navigate("/donor/dashboard");
-        setLoading(false);
-      } else {
-        // Success
-        await axios.post(
-          `${API}/donations/update-status/${currentDonationId}?status=success`,
-          {},
-          { headers: token ? { Authorization: `Bearer ${token}` } : {} }
-        );
-        toast.success("Payment successful! Thank you for your generosity!");
-        if (user) {
-          navigate("/donor/dashboard");
-        } else {
-          navigate("/");
-        }
-        setLoading(false);
-      }
+      await axios.post(
+        `${API}/donations/update-status/${currentDonationId}?status=success`,
+        {},
+        { headers: token ? { Authorization: `Bearer ${token}` } : {} }
+      );
+      toast.success("Payment successful! Thank you for your generosity!");
+      setTimeout(() => {
+        navigate(user ? "/donor/dashboard" : "/");
+      }, 1000);
     } catch (error) {
       toast.error("Failed to process payment");
       setLoading(false);
+    }
+  };
+  
+  const handleSandboxPaymentCancel = async () => {
+    if (!currentDonationId) return;
+    
+    try {
+      const token = localStorage.getItem("token");
+      await axios.post(
+        `${API}/donations/update-status/${currentDonationId}?status=failed`,
+        {},
+        { headers: token ? { Authorization: `Bearer ${token}` } : {} }
+      );
+      toast.error("Payment cancelled.");
+      setCurrentDonationId(null);
+    } catch (error) {
+      console.error("Error updating status:", error);
     }
   };
   
