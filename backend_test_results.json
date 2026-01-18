@@ -1,0 +1,76 @@
+{
+  "timestamp": "2026-01-18T09:36:03.737903",
+  "summary": {
+    "total_tests": 13,
+    "passed": 12,
+    "failed": 1,
+    "success_rate": 92.3
+  },
+  "test_results": [
+    {
+      "test": "Admin Login",
+      "status": "PASSED",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Donor Registration",
+      "status": "PASSED",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Get Current User (admin)",
+      "status": "PASSED",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Get Current User (donor)",
+      "status": "PASSED",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Create Donation Order",
+      "status": "PASSED",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Update Donation Status",
+      "status": "PASSED",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Receipt Generation",
+      "status": "PASSED",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Get User Donations",
+      "status": "PASSED",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Admin Dashboard Stats",
+      "status": "PASSED",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Admin Users List",
+      "status": "PASSED",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Admin Donations List",
+      "status": "PASSED",
+      "details": "Status: 200"
+    },
+    {
+      "test": "Export Users CSV",
+      "status": "FAILED",
+      "details": "Status: 520"
+    },
+    {
+      "test": "Export Donations CSV",
+      "status": "PASSED",
+      "details": "Status: 200"
+    }
+  ]
+}
