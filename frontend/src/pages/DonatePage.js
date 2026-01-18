@@ -17,10 +17,6 @@ const DonatePage = () => {
   const [donorName, setDonorName] = useState(user?.name || "");
   const [donorEmail, setDonorEmail] = useState(user?.email || "");
   const [donorPhone, setDonorPhone] = useState(user?.phone || "");
-  const [loading, setLoading] = useState(false);
-  const [currentDonationId, setCurrentDonationId] = useState(null);
-  const [showPaymentModal, setShowPaymentModal] = useState(false);
-  const [paymentProcessing, setPaymentProcessing] = useState(false);
   
   const handleDonation = async (e) => {
     e.preventDefault();
