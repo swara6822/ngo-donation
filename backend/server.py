@@ -551,13 +551,17 @@ async def export_donations(authorization: str = Header(None)):
     # Create CSV
     import csv
     output = io.StringIO()
-    fieldnames = ['id', 'donor_name', 'donor_email', 'donor_phone', 'amount', 'status', 'created_at', 'razorpay_payment_id']
-    writer = csv.DictWriter(output, fieldnames=fieldnames, extrasaction='ignore')
-    writer.writeheader()
-    writer.writerows(donations)
+    if donations:
+        fieldnames = ['id', 'donor_name', 'donor_email', 'donor_phone', 'amount', 'status', 'created_at', 'razorpay_payment_id']
+        writer = csv.DictWriter(output, fieldnames=fieldnames, extrasaction='ignore')
+        writer.writeheader()
+        for donation in donations:
+            row = {k: donation.get(k, '') for k in fieldnames}
+            writer.writerow(row)
     
+    csv_content = output.getvalue()
     return Response(
-        content=output.getvalue(),
+        content=csv_content.encode('utf-8'),
         media_type="text/csv",
         headers={"Content-Disposition": "attachment; filename=donations_export.csv"}
     )
