@@ -418,7 +418,6 @@ const DonatePage = () => {
             </div>
           </DialogContent>
         </Dialog>
-        </Card>
       </div>
     </div>
   );
