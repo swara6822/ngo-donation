@@ -520,12 +520,17 @@ async def export_users(authorization: str = Header(None)):
     # Create CSV
     import csv
     output = io.StringIO()
-    writer = csv.DictWriter(output, fieldnames=['id', 'name', 'email', 'phone', 'created_at'])
-    writer.writeheader()
-    writer.writerows(users)
+    if users:
+        fieldnames = ['id', 'name', 'email', 'phone', 'created_at']
+        writer = csv.DictWriter(output, fieldnames=fieldnames)
+        writer.writeheader()
+        for user in users:
+            row = {k: user.get(k, '') for k in fieldnames}
+            writer.writerow(row)
     
+    csv_content = output.getvalue()
     return Response(
-        content=output.getvalue(),
+        content=csv_content.encode('utf-8'),
         media_type="text/csv",
         headers={"Content-Disposition": "attachment; filename=users_export.csv"}
     )
