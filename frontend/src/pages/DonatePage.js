@@ -5,6 +5,7 @@ import axios from "axios";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { Heart, ArrowLeft, Loader2 } from "lucide-react";
 
@@ -14,7 +15,11 @@ const DonatePage = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [amount, setAmount] = useState("");
+  const [donorName, setDonorName] = useState(user?.name || "");
+  const [donorEmail, setDonorEmail] = useState(user?.email || "");
+  const [donorPhone, setDonorPhone] = useState(user?.phone || "");
   const [loading, setLoading] = useState(false);
+  const [currentDonationId, setCurrentDonationId] = useState(null);
   
   const handleDonation = async (e) => {
     e.preventDefault();
