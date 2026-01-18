@@ -131,7 +131,7 @@ const DonatePage = () => {
       } else {
         // Sandbox mode - open simulated payment modal
         setLoading(false);
-        // Modal will be shown in UI
+        setShowPaymentModal(true);
       }
     } catch (error) {
       toast.error("Failed to initiate donation");
