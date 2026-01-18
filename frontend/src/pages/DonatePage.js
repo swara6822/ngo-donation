@@ -208,6 +208,54 @@ const DonatePage = () => {
           
           <CardContent>
             <form onSubmit={handleDonation} className="space-y-6">
+              {/* Donor Details Section */}
+              <div className="space-y-4 p-4 bg-orange-50 rounded-lg border-2 border-orange-200">
+                <h3 className="font-semibold text-gray-800 mb-3">Donor Information</h3>
+                
+                <div>
+                  <Label htmlFor="donor-name" className="text-gray-700 mb-2 block">Full Name *</Label>
+                  <Input
+                    id="donor-name"
+                    data-testid="donor-name-input"
+                    type="text"
+                    placeholder="Enter your full name"
+                    className="warm-input"
+                    value={donorName}
+                    onChange={(e) => setDonorName(e.target.value)}
+                    required
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="donor-email" className="text-gray-700 mb-2 block">Email Address *</Label>
+                  <Input
+                    id="donor-email"
+                    data-testid="donor-email-input"
+                    type="email"
+                    placeholder="Enter your email"
+                    className="warm-input"
+                    value={donorEmail}
+                    onChange={(e) => setDonorEmail(e.target.value)}
+                    required
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="donor-phone" className="text-gray-700 mb-2 block">Phone Number *</Label>
+                  <Input
+                    id="donor-phone"
+                    data-testid="donor-phone-input"
+                    type="tel"
+                    placeholder="Enter your phone number"
+                    className="warm-input"
+                    value={donorPhone}
+                    onChange={(e) => setDonorPhone(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+              
+              {/* Amount Selection */}
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-3">
                   Select or Enter Amount (₹)
@@ -255,7 +303,7 @@ const DonatePage = () => {
                 data-testid="donate-now-btn"
                 type="submit"
                 className="warm-button w-full text-white font-bold py-6 rounded-xl text-lg"
-                disabled={loading || !amount || parseFloat(amount) < 1}
+                disabled={loading || !amount || parseFloat(amount) < 1 || !donorName || !donorEmail || !donorPhone}
               >
                 {loading ? (
                   <>
@@ -265,16 +313,50 @@ const DonatePage = () => {
                 ) : (
                   <>
                     <Heart className="mr-2 h-5 w-5" fill="white" />
-                    Donate Now
+                    Proceed to Payment
                   </>
                 )}
               </Button>
             </form>
             
+            {/* Sandbox Payment Simulator */}
+            {currentDonationId && !loading && (
+              <div className="mt-6 p-4 bg-yellow-50 rounded-lg border-2 border-yellow-300">
+                <p className="text-sm font-semibold text-gray-800 mb-3">
+                  🧪 Sandbox Mode: Simulate Payment Outcome
+                </p>
+                <div className="grid grid-cols-3 gap-3">
+                  <Button
+                    data-testid="simulate-success-btn"
+                    onClick={() => handleSandboxPayment("success")}
+                    className="bg-green-500 hover:bg-green-600 text-white"
+                  >
+                    ✓ Success
+                  </Button>
+                  <Button
+                    data-testid="simulate-pending-btn"
+                    onClick={() => handleSandboxPayment("pending")}
+                    className="bg-yellow-500 hover:bg-yellow-600 text-white"
+                  >
+                    ⏳ Pending
+                  </Button>
+                  <Button
+                    data-testid="simulate-failed-btn"
+                    onClick={() => handleSandboxPayment("failed")}
+                    className="bg-red-500 hover:bg-red-600 text-white"
+                  >
+                    ✗ Failed
+                  </Button>
+                </div>
+              </div>
+            )}
+            
             <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
               <p className="text-sm text-blue-800">
-                <strong>Note:</strong> This platform uses Razorpay payment gateway in {!process.env.REACT_APP_RAZORPAY_KEY_ID ? "sandbox" : "test"} mode.
-                {!process.env.REACT_APP_RAZORPAY_KEY_ID && " Payment simulation is enabled for testing purposes."}
+                <strong>Payment Status Guide:</strong><br/>
+                • <strong>Success:</strong> Payment completed and confirmed<br/>
+                • <strong>Pending:</strong> Payment initiated but not finalized (UPI pending, bank processing)<br/>
+                • <strong>Failed:</strong> Payment cancelled or rejected
               </p>
             </div>
           </CardContent>
