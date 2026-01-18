@@ -51,6 +51,12 @@ function App() {
             </ProtectedRoute>
           } />
           
+          <Route path="/donor/donation-confirm" element={
+            <ProtectedRoute>
+              <DonationConfirmation />
+            </ProtectedRoute>
+          } />
+          
           <Route path="/admin/dashboard" element={
             <ProtectedRoute requireAdmin={true}>
               <AdminDashboard />
