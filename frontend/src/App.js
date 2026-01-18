@@ -6,6 +6,7 @@ import DonorAuth from "./pages/DonorAuth";
 import AdminAuth from "./pages/AdminAuth";
 import DonorDashboard from "./pages/DonorDashboard";
 import DonatePage from "./pages/DonatePage";
+import DonationConfirmation from "./pages/DonationConfirmation";
 import AdminDashboard from "./pages/AdminDashboard";
 import UsersManagement from "./pages/UsersManagement";
 import DonationsManagement from "./pages/DonationsManagement";
